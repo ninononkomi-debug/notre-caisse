@@ -11,6 +11,7 @@ jobs:
     steps:
       - name: Requête légère vers la base
         run: |
+          for h in hlgbwayuvoobwsmkwjww etqgbktepxukztmgvqit; do echo "== $h"; getent hosts $h.supabase.co || echo "adresse introuvable"; curl -s -m 20 -o /dev/null -w "HTTP %{http_code}\n" https://$h.supabase.co/auth/v1/health || true; done
           code=$(curl -s -o /dev/null -w "%{http_code}" \
             "https://hlgbwayuvoobwsmkwjww.supabase.co/rest/v1/caisses?select=id&limit=1" \
             -H "apikey: sb_publishable_dgvl8vEauMH1EiYn23IJHg_f6qPxsM0")
