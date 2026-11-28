@@ -1,6 +1,6 @@
-name: Garder la base Supabase active
-# Le plan gratuit de Supabase met le projet en pause après 7 jours sans activité.
-# Une petite requête tous les 2 jours suffit à l'en empêcher.
+name: Garder les bases Supabase actives
+# Le plan gratuit de Supabase met un projet en pause après 7 jours sans activité.
+# Une petite requête tous les 2 jours suffit à l'en empêcher (Notre Caisse, et Orly par sécurité).
 on:
   schedule:
     - cron: '17 6 */2 * *'
@@ -9,11 +9,10 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Requête légère vers la base
+      - name: Requête légère vers chaque base
         run: |
-          for h in hlgbwayuvoobwsmkwjww etqgbktepxukztmgvqit; do echo "== $h"; getent hosts $h.supabase.co || echo "adresse introuvable"; curl -s -m 20 -o /dev/null -w "HTTP %{http_code}\n" https://$h.supabase.co/auth/v1/health || true; done
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
-            "https://hlgbwayuvoobwsmkwjww.supabase.co/rest/v1/caisses?select=id&limit=1" \
-            -H "apikey: sb_publishable_dgvl8vEauMH1EiYn23IJHg_f6qPxsM0")
-          echo "Réponse : $code"
-          [ "$code" = "200" ] || { echo "La base ne répond pas (en pause ?). Ouvrir supabase.com et cliquer « Restore project »."; exit 1; }
+          ok=1
+          ping() { code=$(curl -s -m 30 -o /dev/null -w "%{http_code}" "$1" -H "apikey: $2" || echo 000); echo "$3 : HTTP $code"; [ "$code" = "200" ] || ok=0; }
+          ping "https://hlgbwayuvoobwsmkwjww.supabase.co/rest/v1/caisses?select=id&limit=1" sb_publishable_dgvl8vEauMH1EiYn23IJHg_f6qPxsM0 "Notre Caisse"
+          ping "https://etqgbktepxukztmgvqit.supabase.co/rest/v1/records?select=id&limit=1" sb_publishable_E2PatkYCR1I7DLczOA5gww_G8Cq9EFD "Orly"
+          [ $ok = 1 ] || { echo "Une base ne répond pas : ouvrir supabase.com et cliquer « Restore project »."; exit 1; }
