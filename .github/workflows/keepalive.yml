@@ -1,0 +1,18 @@
+name: Garder la base Supabase active
+# Le plan gratuit de Supabase met le projet en pause après 7 jours sans activité.
+# Une petite requête tous les 2 jours suffit à l'en empêcher.
+on:
+  schedule:
+    - cron: '17 6 */2 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Requête légère vers la base
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://hlgbwayuvoobwsmkwjww.supabase.co/rest/v1/caisses?select=id&limit=1" \
+            -H "apikey: sb_publishable_dgvl8vEauMH1EiYn23IJHg_f6qPxsM0")
+          echo "Réponse : $code"
+          [ "$code" = "200" ] || { echo "La base ne répond pas (en pause ?). Ouvrir supabase.com et cliquer « Restore project »."; exit 1; }
